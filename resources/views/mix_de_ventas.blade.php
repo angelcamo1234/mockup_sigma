@@ -17,7 +17,8 @@
         <label for="dealer" class="col-sm-2 col-form-label">DEALER</label>
         <div class="col-sm-10">
             <select name="dealer" id="dealer" class="form-select">
-                @for ($i = 1; $i <= 10; $i++)
+                <option value="SURMOTORS" selected>SUR MOTORS</option>
+                @for ($i = 2; $i <= 10; $i++)
                     <option value="DEALER {{ $i }}">DEALER {{ $i }}</option>
                 @endfor
             </select>
