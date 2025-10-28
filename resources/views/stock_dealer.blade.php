@@ -4,6 +4,7 @@
 @section('content')
 
 <div class="form-group px-4">
+    <small><strong>Actualizado al día {{ date('d/m/Y', strtotime('-1 day')) }}</strong></small>
     <h1 class="mb-3">STOCK DEALER</h1>
     <div class="mb-3 row col-12 col-md-6">
         <label for="marca" class="col-sm-2 col-form-label">MARCA</label>
@@ -17,8 +18,9 @@
         <label for="dealer" class="col-sm-2 col-form-label">DEALER</label>
         <div class="col-sm-10">
             <select name="dealer" id="dealer" class="form-select">
-                <option value=""></option>
-                    @for ($i = 1; $i <= 10; $i++)
+                <!-- <option value=""></option> -->
+                <option value="SURMOTORS" selected>SUR MOTORS</option>
+                    @for ($i = 2; $i <= 10; $i++)
                     <option value="DEALER {{ $i }}" {{ $i == 1 ? 'selected' : '' }}>DEALER {{ $i }}</option>
                     @endfor
             </select>
@@ -52,15 +54,15 @@
             </tr>
             <tr>
                 <td style="background-color: #ededed">MOS</td>
-                <td style="background-color: #ededed">1.5</td>
+                <td style="background-color: #ededed">v</td>
                 <td></td>
             </tr>
             <tr>
                 <td colspan="3"></td>
             </tr>
             <tr>
-                <td style="background-color: #ededed">PROM. COMPRA</td>
-                <td style="background-color: #ededed">S/ 150,000</td>
+                <td style="background-color: #ededed">COSTO VENTA</td>
+                <td style="background-color: #ededed">S/ 90,452</td>
                 <td></td>
             </tr>
         </table>
@@ -81,7 +83,7 @@
         zoomType: 'xy'
     },
     title: {
-        text: 'Ots objetivo',
+        text: '. ', // Ots objetivo
         align: 'left'
     },
     /* subtitle: {

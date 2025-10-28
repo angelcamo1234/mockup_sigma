@@ -80,21 +80,21 @@
             <li class="nav-item has-submenu">
                 <a class="nav-link text-white" href="#">REPORTES @include('layouts.row_down')</a>
                 <ul class="submenu collapse">
-                    <li class="nav-item">
+                    <!-- <li class="nav-item">
                         <a href="{{ route('seguimiento_general') }}" class="nav-link text-truncate {{ Route::currentRouteName() == 'seguimiento_general' ? 'text-primary' : 'text-white' }}">
                             <span class="d-none d-sm-inline">SEGUIMIENTO GENERAL</span>
                         </a>
-                    </li>
+                    </li> -->
                     <li class="nav-item">
                         <a href="{{ route('gestion_por_dealer') }}" class="nav-link text-truncate {{ Route::currentRouteName() == 'gestion_por_dealer' ? 'text-primary' : 'text-white' }}">
                             <span class="d-none d-sm-inline">GESTIÓN POR DEALER</span>
                         </a>
                     </li>
-                    <li class="nav-item">
+                    <!-- <li class="nav-item">
                         <a href="{{ route('retencion') }}" class="nav-link text-truncate {{ Route::currentRouteName() == 'retencion' ? 'text-primary' : 'text-white' }}">
                             <span class="d-none d-sm-inline">RETENCIÓN</span>
                         </a>
-                    </li>
+                    </li> -->
                     <li class="nav-item">
                         <a href="{{ route('stock_dealer') }}" class="nav-link text-truncate {{ Route::currentRouteName() == 'stock_dealer' ? 'text-primary' : 'text-white' }}">
                             <span class="d-none d-sm-inline">STOCK DEALER</span>
@@ -122,7 +122,7 @@
                     </li>
                 </ul>
             </li>
-            <li class="nav-item has-submenu">
+            {{-- <li class="nav-item has-submenu">
                 <a class="nav-link text-white" href="#">GESTIÓN @include('layouts.row_down')</a>
                 <ul class="submenu collapse">
                     <li class="nav-item">
@@ -141,7 +141,7 @@
                         </a>
                     </li>
                 </ul>
-            </li>
+            </li> --}}
             {{-- <li class="nav-item has-submenu">
                 <a class="nav-link text-white" href="#">REPORTES @include('layouts.row_down')</a>
                 <ul class="submenu collapse">
