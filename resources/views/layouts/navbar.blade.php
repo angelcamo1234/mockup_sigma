@@ -95,11 +95,11 @@
                             <span class="d-none d-sm-inline">RETENCIÓN</span>
                         </a>
                     </li> -->
-                    <li class="nav-item">
+                    <!-- <li class="nav-item">
                         <a href="{{ route('stock_dealer') }}" class="nav-link text-truncate {{ Route::currentRouteName() == 'stock_dealer' ? 'text-primary' : 'text-white' }}">
                             <span class="d-none d-sm-inline">STOCK DEALER</span>
                         </a>
-                    </li>
+                    </li> -->
                     <li class="nav-item">
                         <a href="{{ route('reportes.comparador_repuestos') }}" class="nav-link text-truncate {{ Route::currentRouteName() == 'reportes.comparador_repuestos' ? 'text-primary' : 'text-white' }}">
                             <span class="d-none d-sm-inline">COMPARADOR<br>REPUESTOS</span>
@@ -115,11 +115,11 @@
                             <span class="d-none d-sm-inline">COMPARADOR<br>PYP</span>
                         </a>
                     </li>
-                    <li class="nav-item">
+                    <!-- <li class="nav-item">
                         <a href="{{ route('mix_de_ventas') }}" class="nav-link text-truncate {{ Route::currentRouteName() == 'mix_de_ventas' ? 'text-primary' : 'text-white' }}">
                             <span class="d-none d-sm-inline">MIX DE<br>VENTAS</span>
                         </a>
-                    </li>
+                    </li> -->
                 </ul>
             </li>
             {{-- <li class="nav-item has-submenu">

@@ -10,18 +10,39 @@
         <label for="marca" class="col-sm-2 col-form-label">MARCA</label>
         <div class="col-sm-10">
             <select name="marca" id="marca" class="form-select">
-                <option value="HONDA">HONDA</option>
+                <option value="CUPRA">Cupra</option>
+                <option value="DONGFENG">Dongfeng</option>
+                <option value="FOTON">Fotón</option>
+                <option value="GEELY">Geely</option>
+                <option value="HONDA" selected>Honda</option>
+                <option value="HYUNDAI">Hyundai</option>
+                <option value="HYUNDAI_CAMION">Hyundai Camión</option>
+                <option value="JETOUR">Jetour</option>
+                <option value="KAIYI">Kaiyi</option>
+                <option value="KARRY">Karry</option>
+                <option value="KYC">KYC</option>
+                <option value="OTROS">Otras marcas</option>
+                <option value="SEAT">Seat</option>
+                <option value="SSANGYONG">Ssangyong</option>
+                <option value="VOLKSWAGEN">Volkswagen</option>
+                <option value="VOLKSWAGEN_CAMION">Volkswagen Camión</option>
+                <option value="ZX_AUTOS">ZX Autos</option>
             </select>
         </div>
     </div>
     <div class="mb-3 row col-12 col-md-6">
-        <label for="dealer" class="col-sm-2 col-form-label">DEALER</label>
+        <label for="dealer" class="col-sm-2 col-form-label">SEDE</label>
         <div class="col-sm-10">
             <select name="dealer" id="dealer" class="form-select">
-                <option value="SURMOTORS" selected>SUR MOTORS</option>
-                @for ($i = 2; $i <= 10; $i++)
+                <option value="venezuela" selected>Aqp Venezuela</option>
+                <option value="aviacion">Aqp Aviacion</option>
+                <option value="moquegua">Moquegua</option>
+                <option value="ilo">Ilo</option>
+                <option value="juliaca">Juliaca</option>
+                <option value="camana">Aqp Camaná</option>
+                <!-- @for ($i = 2; $i <= 10; $i++)
                     <option value="DEALER {{ $i }}">DEALER {{ $i }}</option>
-                @endfor
+                @endfor -->
             </select>
         </div>
     </div>
@@ -364,10 +385,13 @@ chart2 = Highcharts.chart('segundo_cuadro', {
     }
  });
 
-// Función para actualizar los meses, datos y gráficos según el año y servicio seleccionado
+// Función para actualizar los meses, datos y gráficos según marca, sede, servicio y año seleccionado
 function actualizarMeses() {
-    const anio = document.getElementById('anio').value;
+    const marca = document.getElementById('marca').value;
+    const sede = document.getElementById('dealer').value;
     const servicio = document.getElementById('servicio').value;
+    const anio = document.getElementById('anio').value;
+    
     const mesesHeaders = document.querySelectorAll('.mes-header');
     const facturacionData = document.querySelectorAll('.facturacion-data');
     const otsData = document.querySelectorAll('.ots-data');
@@ -379,53 +403,37 @@ function actualizarMeses() {
         '2025': ['Ene-25', 'Feb-25', 'Mar-25', 'Abr-25', 'May-25', 'Jun-25', 'Jul-25', 'Ago-25', 'Sep-25', 'Oct-25', 'Nov-25', 'Dic-25']
     };
     
-    // Datos para MECÁNICA 2024 (valores del controlador)
-    const datosMecanica2024 = {
-        facturacion: [0, 0, 0, 0, 0, 34229, 123097, 107140, 116791, 140771, 153700, 156798, 118932],
-        ots: [0, 0, 0, 0, 0, 44, 133, 131, 136, 148, 159, 169, 132],
-        ticket: [0, 0, 0, 0, 0, 778, 926, 818, 859, 951, 967, 928, 901],
-        ticket_grafico: [0, 0, 0, 0, 0, 778, 926, 818, 859, 951, 967, 928],
-        ots_grafico: [0, 0, 0, 0, 0, 44, 133, 131, 136, 148, 159, 169]
-    };
+    // Obtener los datos desde la estructura completa pasada desde PHP
+    const datosCompletos = {!! json_encode($datosCompletos) !!};
     
-    // Datos para MECÁNICA 2025 (según la imagen proporcionada)
-    const datosMecanica2025 = {
-        facturacion: [112658, 125310, 137415, 98750, 108920, 95430, 102150, 118750, 105680, 110201, 0, 0, 109202],
-        ots: [157, 131, 164, 98, 125, 108, 115, 142, 128, 140, 0, 0, 145],
-        ticket: [718, 957, 838, 1008, 872, 884, 888, 836, 826, 787, 0, 0, 753],
-        ticket_grafico: [718, 957, 838, 1008, 872, 884, 888, 836, 826, 787, 0, 0],
-        ots_grafico: [157, 131, 164, 98, 125, 108, 115, 142, 128, 140, 0, 0]
-    };
+    // Intentar obtener los datos según los filtros seleccionados
+    let datos = null;
     
-    // Datos para PYP 2024 (según la imagen proporcionada)
-    const datosPyp2024 = {
-        facturacion: [0, 0, 0, 0, 0, 0, 23334, 10334, 53310, 47695, 22655, 12498, 28304],
-        ots: [0, 0, 0, 0, 0, 0, 17, 6, 20, 17, 11, 12, 14],
-        ticket: [0, 0, 0, 0, 0, 0, 1373, 1722, 2665, 2806, 2060, 1042, 2022],
-        ticket_grafico: [0, 0, 0, 0, 0, 0, 1373, 1722, 2665, 2806, 2060, 1042],
-        ots_grafico: [0, 0, 0, 0, 0, 0, 17, 6, 20, 17, 11, 12]
-    };
-    
-    // Datos para PYP 2025 (según la imagen proporcionada)
-    const datosPyp2025 = {
-        facturacion: [26941, 9777, 19258, 34570, 18473, 31971, 23870, 0, 53391, 53017, 0, 0, 27127],
-        ots: [9, 12, 12, 17, 14, 11, 18, 0, 13, 12, 0, 0, 12],
-        ticket: [2993, 815, 1605, 2034, 1320, 2906, 1326, 0, 4107, 4418, 0, 0, 2261],
-        ticket_grafico: [2993, 815, 1605, 2034, 1320, 2906, 1326, 0, 4107, 4418, 0, 0],
-        ots_grafico: [9, 12, 12, 17, 14, 11, 18, 0, 13, 12, 0, 0]
-    };
-    
-    // Obtener los datos según año y servicio seleccionado
-    const meses = mesesPorAnio[anio] || mesesPorAnio['2024'];
-    let datos;
-    
-    if (servicio === 'MECANICA') {
-        datos = anio === '2025' ? datosMecanica2025 : datosMecanica2024;
-    } else if (servicio === 'PYP') {
-        datos = anio === '2025' ? datosPyp2025 : datosPyp2024;
-    } else {
-        datos = datosMecanica2024; // Por defecto
+    try {
+        // Acceso a los datos: datosCompletos[MARCA][SEDE][SERVICIO][AÑO]
+        if (datosCompletos[marca] && 
+            datosCompletos[marca][sede] && 
+            datosCompletos[marca][sede][servicio] && 
+            datosCompletos[marca][sede][servicio][anio]) {
+            datos = datosCompletos[marca][sede][servicio][anio];
+        }
+    } catch (e) {
+        console.error('Error al acceder a los datos:', e);
     }
+    
+    // Si no hay datos, usar valores por defecto (ceros)
+    if (!datos) {
+        datos = {
+            facturacion: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            ots: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            ticket: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            ticket_grafico: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            ots_grafico: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        };
+    }
+    
+    // Obtener los meses según el año
+    const meses = mesesPorAnio[anio] || mesesPorAnio['2024'];
     
     // Actualizar cada celda de mes
     mesesHeaders.forEach((celda, index) => {

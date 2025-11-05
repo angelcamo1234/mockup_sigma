@@ -133,16 +133,245 @@ Route::get('/gestion_por_dealer', function () {
     
     if (!session()->has('usuario')) return redirect()->route('login');
 
+    // Estructura de datos completa: MARCA -> SEDE -> SERVICIO -> AÑO -> DATOS
+    // Esta estructura permite agregar fácilmente nuevas marcas, sedes, servicios y años
+    $datosCompletos = [
+        'HONDA' => [
+            'venezuela' => [
+                'MECANICA' => [
+                    '2024' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 34229, 123097, 107140, 116791, 140771, 153700, 156798, 118932],
+                        'ots' => [0, 0, 0, 0, 0, 44, 133, 131, 136, 148, 159, 169, 132],
+                        'ticket' => [0, 0, 0, 0, 0, 778, 926, 818, 859, 951, 967, 928, 901],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 778, 926, 818, 859, 951, 967, 928],
+                        'ots_grafico' => [0, 0, 0, 0, 0, 44, 133, 131, 136, 148, 159, 169]
+                    ],
+                    '2025' => [
+                        'facturacion' => [112658, 125310, 137415, 98750, 108920, 95430, 102150, 118750, 105680, 110201, 0, 0, 109202],
+                        'ots' => [157, 131, 164, 98, 125, 108, 115, 142, 128, 140, 0, 0, 145],
+                        'ticket' => [718, 957, 838, 1008, 872, 884, 888, 836, 826, 787, 0, 0, 753],
+                        'ticket_grafico' => [718, 957, 838, 1008, 872, 884, 888, 836, 826, 787, 0, 0],
+                        'ots_grafico' => [157, 131, 164, 98, 125, 108, 115, 142, 128, 140, 0, 0]
+                    ]
+                ],
+                'PYP' => [
+                    '2024' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 0, 23334, 10334, 53310, 47695, 22655, 12498, 28304],
+                        'ots' => [0, 0, 0, 0, 0, 0, 17, 6, 20, 17, 11, 12, 14],
+                        'ticket' => [0, 0, 0, 0, 0, 0, 1373, 1722, 2665, 2806, 2060, 1042, 2022],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 0, 1373, 1722, 2665, 2806, 2060, 1042],
+                        'ots_grafico' => [0, 0, 0, 0, 0, 0, 17, 6, 20, 17, 11, 12]
+                    ],
+                    '2025' => [
+                        'facturacion' => [26941, 9777, 19258, 34570, 18473, 31971, 23870, 0, 53391, 53017, 0, 0, 27127],
+                        'ots' => [9, 12, 12, 17, 14, 11, 18, 0, 13, 12, 0, 0, 12],
+                        'ticket' => [2993, 815, 1605, 2034, 1320, 2906, 1326, 0, 4107, 4418, 0, 0, 2261],
+                        'ticket_grafico' => [2993, 815, 1605, 2034, 1320, 2906, 1326, 0, 4107, 4418, 0, 0],
+                        'ots_grafico' => [9, 12, 12, 17, 14, 11, 18, 0, 13, 12, 0, 0]
+                    ]
+                ]
+            ],
+            'aviacion' => [
+                'MECANICA' => [
+                    '2024' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 0, 0, 0, 1471, 1152, 512, 0, 448],
+                        'ots' => [0, 0, 0, 0, 0, 0, 0, 0, 4, 2, 1, 0, 1],
+                        'ticket' => [0, 0, 0, 0, 0, 0, 0, 0, 368, 576, 512, 0, 448],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 368, 576, 512, 0],
+                        'ots_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 4, 2, 1, 0]
+                    ],
+                    '2025' => [
+                        'facturacion' => [1310, 0, 631, 0, 0, 0, 1460, 0, 0, 1522, 0, 0, 492],
+                        'ots' => [2, 0, 1, 0, 0, 0, 3, 0, 0, 2, 0, 0, 1],
+                        'ticket' => [655, 0, 631, 0, 0, 0, 487, 0, 0, 761, 0, 0, 492],
+                        'ticket_grafico' => [655, 0, 631, 0, 0, 0, 487, 0, 0, 761, 0, 0],
+                        'ots_grafico' => [2, 0, 1, 0, 0, 0, 3, 0, 0, 2, 0, 0]
+                    ]
+                ],
+                'PYP' => [
+                    '2024' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ots' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ticket' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ots_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+                    ],
+                    '2025' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ots' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ticket' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ots_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+                    ]
+                ]
+            ],
+            'moquegua' => [
+                'MECANICA' => [
+                    '2024' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 508, 2239, 4458, 4150, 4993, 381, 3221, 2850],
+                        'ots' => [0, 0, 0, 0, 0, 1, 2, 6, 5, 7, 1, 4, 4],
+                        'ticket' => [0, 0, 0, 0, 0, 508, 1119, 743, 830, 713, 381, 805, 713],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 508, 1119, 743, 830, 713, 381, 805],
+                        'ots_grafico' => [0, 0, 0, 0, 0, 1, 2, 6, 5, 7, 1, 4]
+                    ],
+                    '2025' => [
+                        'facturacion' => [3350, 3899, 1878, 7472, 2820, 5175, 2961, 1185, 4410, 4682, 0, 0, 3783],
+                        'ots' => [5, 6, 4, 8, 4, 8, 4, 3, 4, 8, 0, 0, 6],
+                        'ticket' => [670, 650, 469, 934, 705, 647, 740, 395, 1103, 585, 0, 0, 631],
+                        'ticket_grafico' => [670, 650, 469, 934, 705, 647, 740, 395, 1103, 585, 0, 0],
+                        'ots_grafico' => [5, 6, 4, 8, 4, 8, 4, 3, 4, 8, 0, 0]
+                    ]
+                ],
+                'PYP' => [
+                    '2024' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ots' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ticket' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ots_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+                    ],
+                    '2025' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ots' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ticket' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ots_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+                    ]
+                ]
+            ],
+            'ilo' => [
+                'MECANICA' => [
+                    '2024' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 3482, 8401, 6575, 13044, 6942, 7917, 6923, 7612],
+                        'ots' => [0, 0, 0, 0, 0, 4, 13, 7, 10, 7, 11, 8, 9],
+                        'ticket' => [0, 0, 0, 0, 0, 870, 646, 939, 1304, 992, 720, 865, 846],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 870, 646, 939, 1304, 992, 720, 865],
+                        'ots_grafico' => [0, 0, 0, 0, 0, 4, 13, 7, 10, 7, 11, 8]
+                    ],
+                    '2025' => [
+                        'facturacion' => [7771, 15000, 2703, 7248, 4369, 12874, 12574, 7669, 8498, 8331, 0, 0, 8704],
+                        'ots' => [10, 14, 4, 11, 6, 12, 6, 9, 10, 6, 0, 0, 9],
+                        'ticket' => [777, 1071, 676, 659, 728, 1073, 2096, 852, 850, 1389, 0, 0, 967],
+                        'ticket_grafico' => [777, 1071, 676, 659, 728, 1073, 2096, 852, 850, 1389, 0, 0],
+                        'ots_grafico' => [10, 14, 4, 11, 6, 12, 6, 9, 10, 6, 0, 0]
+                    ]
+                ],
+                'PYP' => [
+                    '2024' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ots' => [0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 1],
+                        'ticket' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ots_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1]
+                    ],
+                    '2025' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 511, 0, 0, 0, 1133, 0, 0, 164],
+                        'ots' => [0, 0, 1, 1, 2, 1, 2, 0, 0, 2, 0, 0, 1],
+                        'ticket' => [0, 0, 0, 0, 0, 511, 0, 0, 0, 566, 0, 0, 164],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 511, 0, 0, 0, 566, 0, 0],
+                        'ots_grafico' => [0, 0, 1, 1, 2, 1, 2, 0, 0, 2, 0, 0]
+                    ]
+                ]
+            ],
+            'juliaca' => [
+                'MECANICA' => [
+                    '2024' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 1133, 2177, 1224, 3795, 1652, 7748, 4579, 3187],
+                        'ots' => [0, 0, 0, 0, 0, 2, 5, 4, 7, 3, 5, 5, 5],
+                        'ticket' => [0, 0, 0, 0, 0, 566, 435, 306, 542, 551, 1550, 916, 637],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 566, 435, 306, 542, 551, 1550, 916],
+                        'ots_grafico' => [0, 0, 0, 0, 0, 2, 5, 4, 7, 3, 5, 5]
+                    ],
+                    '2025' => [
+                        'facturacion' => [3665, 1330, 5284, 5882, 4153, 6734, 4112, 3704, 12084, 5892, 0, 0, 5284],
+                        'ots' => [7, 3, 8, 9, 8, 7, 8, 6, 10, 8, 0, 0, 8],
+                        'ticket' => [524, 443, 661, 654, 519, 962, 514, 617, 1208, 737, 0, 0, 661],
+                        'ticket_grafico' => [524, 443, 661, 654, 519, 962, 514, 617, 1208, 737, 0, 0],
+                        'ots_grafico' => [7, 3, 8, 9, 8, 7, 8, 6, 10, 8, 0, 0]
+                    ]
+                ],
+                'PYP' => [
+                    '2024' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ots' => [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1],
+                        'ticket' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ots_grafico' => [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]
+                    ],
+                    '2025' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 0, 0, 0, 3023, 0, 0, 0, 302],
+                        'ots' => [0, 2, 0, 0, 0, 0, 2, 0, 1, 0, 0, 0, 1],
+                        'ticket' => [0, 0, 0, 0, 0, 0, 0, 0, 3023, 0, 0, 0, 302],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 3023, 0, 0, 0],
+                        'ots_grafico' => [0, 2, 0, 0, 0, 0, 2, 0, 1, 0, 0, 0]
+                    ]
+                ]
+            ],
+            'camana' => [
+                'MECANICA' => [
+                    '2024' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 0, 1215, 0, 85, 464, 0, 0, 252],
+                        'ots' => [0, 0, 0, 0, 0, 0, 1, 0, 1, 2, 0, 0, 1],
+                        'ticket' => [0, 0, 0, 0, 0, 0, 1215, 0, 85, 232, 0, 0, 252],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 0, 1215, 0, 85, 232, 0, 0],
+                        'ots_grafico' => [0, 0, 0, 0, 0, 0, 1, 0, 1, 2, 0, 0]
+                    ],
+                    '2025' => [
+                        'facturacion' => [0, 0, 0, 442, 0, 0, 0, 394, 0, 0, 0, 0, 84],
+                        'ots' => [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+                        'ticket' => [0, 0, 0, 442, 0, 0, 0, 394, 0, 0, 0, 0, 84],
+                        'ticket_grafico' => [0, 0, 0, 442, 0, 0, 0, 394, 0, 0, 0, 0],
+                        'ots_grafico' => [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0]
+                    ]
+                ],
+                'PYP' => [
+                    '2024' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ots' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ticket' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ots_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+                    ],
+                    '2025' => [
+                        'facturacion' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ots' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ticket' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ticket_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        'ots_grafico' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+                    ]
+                ]
+            ],
+        ],
+        // Aquí puedes agregar más marcas:
+        // 'HYUNDAI' => [...],
+        // 'VOLKSWAGEN' => [...],
+    ];
+
+    // Valores por defecto (HONDA - venezuela - MECANICA - 2024)
+    $marca_default = 'HONDA';
+    $sede_default = 'venezuela';
+    $servicio_default = 'MECANICA';
+    $anio_default = '2024';
+
     $meses = ['Ene-24', 'Feb-24', 'Mar-24', 'Abr-24', 'May-24', 'Jun-24', 'Jul-24', 'Ago-24', 'Sep-24', 'Oct-24', 'Nov-24', 'Dic-24'];
+    
+    // Obtener datos por defecto
+    $datos_default = $datosCompletos[$marca_default][$sede_default][$servicio_default][$anio_default] ?? null;
+    
+    if ($datos_default) {
+        $facturacion = $datos_default['facturacion'];
+        $ots = $datos_default['ots'];
+        $ticket = $datos_default['ticket'];
+        $ticket_grafico = $datos_default['ticket_grafico'];
+    } else {
+        // Valores por defecto si no hay datos
+        $facturacion = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        $ots = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        $ticket = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        $ticket_grafico = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    }
 
-    $facturacion = [0, 0, 0, 0, 0, 34229, 123097, 107140, 116791, 140771, 153700, 156798, 118932];
-
-    $ots = [0, 0, 0, 0, 0, 44, 133, 131, 136, 148, 159, 169, 132];
-
-    $ticket = [0, 0, 0, 0, 0, 778, 926, 818, 859, 951, 967, 928, 901];
-    $ticket_grafico = [0, 0, 0, 0, 0, 778, 926, 818, 859, 951, 967, 928];
-
-    return view('gestion_por_dealer', compact('meses', 'facturacion', 'ots', 'ticket', 'ticket_grafico'));
+    return view('gestion_por_dealer', compact('meses', 'facturacion', 'ots', 'ticket', 'ticket_grafico', 'datosCompletos'));
 })->name('gestion_por_dealer');
 
 Route::get('/retencion', function () {
@@ -222,92 +451,169 @@ Route::get('/asignar_dealer', function () {
 
 Route::get('/reportes/comparador_mecanica', function() {
 
-    $dealers = [null, 'SUR MOTORS', 'DEALER 8', 'DEALER 2', 'DEALER 9', 'PROMEDIO', 'DEALER 4', 'DEALER 3', 'DEALER 5', 'DEALER 1', 'DEALER 6'];
-    $data = [
+    // Estructura de datos completa: MARCA -> MES -> DATOS
+    // Esta estructura permite agregar fácilmente nuevas marcas y meses
+    $datosCompletos = [
+        'HONDA' => [
+            'OCTUBRE' => [
+                // Facturación
         (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => true, 'title' => 'Facturacion'],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso MO', 'd1' => 36322, 'd1p' => null, 'd2' => 82403, 'd2p' => null, 'd3' => 91686.2, 'd3p' => null, 'd4' => 78816, 'd4p' => null, 'd5' => 87030, 'd5p' => null, 'd6' => 88949.1111111111, 'd6p' => null, 'd7' => 113795, 'd7p' => null, 'd8' => 83882, 'd8p' => null, 'd9' => 69781, 'd9p' => null, 'd10' => 91563, 'd10p' => null, 'd11' => 96885, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso Serv. Terceros', 'd1' => 4871, 'd1p' => null, 'd2' => 25119, 'd2p' => null, 'd3' => 25017.4, 'd3p' => null, 'd4' => 29044, 'd4p' => null, 'd5' => 17340, 'd5p' => null, 'd6' => 22790.3333333333, 'd6p' => null, 'd7' => 26486, 'd7p' => null, 'd8' => 22084, 'd8p' => null, 'd9' => 21412, 'd9p' => null, 'd10' => 21058, 'd10p' => null, 'd11' => 15472, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso Repuestos', 'd1' => 69008, 'd1p' => null, 'd2' => 119921, 'd2p' => null, 'd3' => 78479.6, 'd3p' => null, 'd4' => 61618, 'd4p' => null, 'd5' => 57113, 'd5p' => null, 'd6' => 83757.5555555556, 'd6p' => null, 'd7' => 85498, 'd7p' => null, 'd8' => 67111, 'd8p' => null, 'd9' => 87768, 'd9p' => null, 'd10' => 91364, 'd10p' => null, 'd11' => 115177, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => '<b>Ingreso Total</b>', 'd1' => 110201, 'd1p' => null, 'd2' => 227443, 'd2p' => null, 'd3' => 195183.2, 'd3p' => null, 'd4' => 169478, 'd4p' => null, 'd5' => 161483, 'd5p' => null, 'd6' => 195497, 'd6p' => null, 'd7' => 225779, 'd7p' => null, 'd8' => 173077, 'd8p' => null, 'd9' => 178961, 'd9p' => null, 'd10' => 203985, 'd10p' => null, 'd11' => 227534, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad MO / <span style="color: #A2C45F">Margen</span>', 'd1' => 29057, 'd1p' => 80, 'd2' => 72514.64, 'd2p' => 88, 'd3' => 74248.332, 'd3p' => 80.9809240649084, 'd4' => 66205.44, 'd4p' => 84, 'd5' => 68753.7, 'd5p' => 79, 'd6' => 72134.2366666667, 'd6p' => 81.0960736600953, 'd7' => 87622.15, 'd7p' => 77, 'd8' => 68783.24, 'd8p' => 82, 'd9' => 67687.57, 'd9p' => 97, 'd10' => 65925.36, 'd10p' => 72, 'd11' => 75570.3, 'd11p' => 78],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad Serv. Terceros / <span style="color: #A2C45F">Margen</span>', 'd1' => 1656, 'd1p' => 34, 'd2' => 14820.21, 'd2p' => 59, 'd3' => 14644.606, 'd3p' => 58.5376817734857, 'd4' => 19749.92, 'd4p' => 68, 'd5' => 8843.4, 'd5p' => 51, 'd6' => 13054.9966666667, 'd6p' => 57.2830439806351, 'd7' => 11653.84, 'd7p' => 44, 'd8' => 12146.2, 'd8p' => 55, 'd9' => 9421.28, 'd9p' => 44, 'd10' => 13266.54, 'd10p' => 63, 'd11' => 9437.92, 'd11p' => 61],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad Repuestos / <span style="color: #A2C45F">Margen</span>', 'd1' => 19104, 'd1p' => 28, 'd2' => 45569.98, 'd2p' => 38, 'd3' => 23047.232, 'd3p' => 29.3671629315134, 'd4' => 10475.06, 'd4p' => 17, 'd5' => 12564.86, 'd5p' => 22, 'd6' => 19751.4766666667, 'd6p' => 23.5817252970876, 'd7' => 21374.5, 'd7p' => 25, 'd8' => 10066.65, 'd8p' => 15, 'd9' => 15798.24, 'd9p' => 18, 'd10' => 22841, 'd10p' => 25, 'd11' => 13821.24, 'd11p' => 12],
-        (object) ['total' => true, 'apply_classes' => 'bg-rep-total text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => '<b>Utilidad Total</b>', 'd1' => 49818, 'd1p' => 45, 'd2' => 132904.83, 'd2p' => 58.4343461878361, 'd3' => 111940.17, 'd3p' => 57.3513345410876, 'd4' => 96430.42, 'd4p' => 56.8984882993663, 'd5' => 90161.96, 'd5p' => 55.8337162425766, 'd6' => 104940.71, 'd6p' => 53.6789362496611, 'd7' => 120650.49, 'd7p' => 53.4374277501451, 'd8' => 90996.09, 'd8p' => 52.5754952997799, 'd9' => 92907.09, 'd9p' => 51.9147132615486, 'd10' => 102032.9, 'd10p' => 50.0198053778464, 'd11' => 98829.46, 'd11p' => 43.4350294900982],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso MO', 'd1' => 47215, 'd1p' => null, 'd2' => 162, 'd2p' => null, 'd3' => 2291, 'd3p' => null, 'd4' => 2823, 'd4p' => null, 'd5' => 2034, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso Serv. T', 'd1' => 5915, 'd1p' => null, 'd2' => 59, 'd2p' => null, 'd3' => 85, 'd3p' => null, 'd4' => 208, 'd4p' => null, 'd5' => 237, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso Repue', 'd1' => 76592, 'd1p' => null, 'd2' => 1301, 'd2p' => null, 'd3' => 2306, 'd3p' => null, 'd4' => 5300, 'd4p' => null, 'd5' => 3621, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => '<b>Ingreso Total</b>', 'd1' => 129722, 'd1p' => null, 'd2' => 1522, 'd2p' => null, 'd3' => 4682, 'd3p' => null, 'd4' => 8331, 'd4p' => null, 'd5' => 5892, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                // Utilidad
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad MO /', 'd1' => 37772, 'd1p' => 80, 'd2' => 130, 'd2p' => 80, 'd3' => 1833, 'd3p' => 80, 'd4' => 2259, 'd4p' => 80, 'd5' => 1627, 'd5p' => 80, 'd6' => 0, 'd6p' => 0],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad Serv.', 'd1' => 1470, 'd1p' => 25, 'd2' => 17, 'd2p' => 29, 'd3' => 42, 'd3p' => 50, 'd4' => 58, 'd4p' => 28, 'd5' => 212, 'd5p' => 89, 'd6' => 0, 'd6p' => 0],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad Repu', 'd1' => 24778, 'd1p' => 32, 'd2' => 446, 'd2p' => 34, 'd3' => 980, 'd3p' => 43, 'd4' => 1828, 'd4p' => 34, 'd5' => 1277, 'd5p' => 35, 'd6' => 0, 'd6p' => 0],
+                (object) ['total' => true, 'apply_classes' => 'bg-rep-total text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => '<b>Utilidad Total</b>', 'd1' => 64019, 'd1p' => 49, 'd2' => 593, 'd2p' => 39, 'd3' => 2856, 'd3p' => 61, 'd4' => 4144, 'd4p' => 50, 'd5' => 3116, 'd5p' => 53, 'd6' => 0, 'd6p' => 0],
+                // Ots
         (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => true, 'title' => 'Ots'],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center txt-rep-orange f-bold', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => '<b>Público</b>', 'd1' => 116, 'd1p' => null, 'd2' => 250, 'd2p' => null, 'd3' => 178, 'd3p' => null, 'd4' => 202, 'd4p' => null, 'd5' => 96, 'd5p' => null, 'd6' => 174, 'd6p' => null, 'd7' => 237, 'd7p' => null, 'd8' => 152, 'd8p' => null, 'd9' => 120, 'd9p' => null, 'd10' => 182, 'd10p' => null, 'd11' => 223, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Garantía', 'd1' => 24, 'd1p' => null, 'd2' => 14, 'd2p' => null, 'd3' => 17, 'd3p' => null, 'd4' => 10, 'd4p' => null, 'd5' => 20, 'd5p' => null, 'd6' => 16, 'd6p' => null, 'd7' => 19, 'd7p' => null, 'd8' => 8, 'd8p' => null, 'd9' => 21, 'd9p' => null, 'd10' => 9, 'd10p' => null, 'd11' => 21, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Reclamo', 'd1' => 0, 'd1p' => null, 'd2' => 15, 'd2p' => null, 'd3' => 17, 'd3p' => null, 'd4' => 13, 'd4p' => null, 'd5' => 11, 'd5p' => null, 'd6' => 16, 'd6p' => null, 'd7' => 22, 'd7p' => null, 'd8' => 17, 'd8p' => null, 'd9' => 16, 'd9p' => null, 'd10' => 13, 'd10p' => null, 'd11' => 10, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Interna', 'd1' => 0, 'd1p' => null, 'd2' => 17, 'd2p' => null, 'd3' => 14, 'd3p' => null, 'd4' => 17, 'd4p' => null, 'd5' => 12, 'd5p' => null, 'd6' => 13, 'd6p' => null, 'd7' => 19, 'd7p' => null, 'd8' => 16, 'd8p' => null, 'd9' => 9, 'd9p' => null, 'd10' => 6, 'd10p' => null, 'd11' => 11, 'd11p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center txt-rep-orange f-bold', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => '<b>Público</b>', 'd1' => 123, 'd1p' => null, 'd2' => 2, 'd2p' => null, 'd3' => 8, 'd3p' => null, 'd4' => 6, 'd4p' => null, 'd5' => 8, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Garantía', 'd1' => 26, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0, 'd3p' => null, 'd4' => 0, 'd4p' => null, 'd5' => 0, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Reclamo', 'd1' => 0, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0, 'd3p' => null, 'd4' => 0, 'd4p' => null, 'd5' => 0, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Interna', 'd1' => 0, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0, 'd3p' => null, 'd4' => 0, 'd4p' => null, 'd5' => 0, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                // Ticket
         (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => true, 'title' => 'Ticket'],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center txt-rep-orange f-bold', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Ots Facturadas', 'd1' => 140, 'd1p' => null, 'd2' => 250, 'd2p' => null, 'd3' => 178, 'd3p' => null, 'd4' => 202, 'd4p' => null, 'd5' => 96, 'd5p' => null, 'd6' => 174, 'd6p' => null, 'd7' => 237, 'd7p' => null, 'd8' => 152, 'd8p' => null, 'd9' => 120, 'd9p' => null, 'd10' => 182, 'd10p' => null, 'd11' => 223, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => '<b>Ticket Promedio</b>', 'd1' => 787, 'd1p' => null, 'd2' => 909.772, 'd2p' => null, 'd3' => 1096.53483146067, 'd3p' => null, 'd4' => 839, 'd4p' => null, 'd5' => 1682.11458333333, 'd5p' => null, 'd6' => 1123.54597701149, 'd6p' => null, 'd7' => 952.654008438819, 'd7p' => null, 'd8' => 1138.66447368421, 'd8p' => null, 'd9' => 1491.34166666667, 'd9p' => null, 'd10' => 1120.7967032967, 'd10p' => null, 'd11' => 1020.33183856502, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ticket MO', 'd1' => 259, 'd1p' => null, 'd2' => 329.612, 'd2p' => null, 'd3' => 515.091011235955, 'd3p' => null, 'd4' => 390.178217821782, 'd4p' => null, 'd5' => 906.5625, 'd5p' => null, 'd6' => 511.201787994891, 'd6p' => null, 'd7' => 480.147679324895, 'd7p' => null, 'd8' => 551.855263157895, 'd8p' => null, 'd9' => 581.508333333333, 'd9p' => null, 'd10' => 503.093406593407, 'd10p' => null, 'd11' => 434.461883408072, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ticket Serv. Terceros', 'd1' => 35, 'd1p' => null, 'd2' => 100.476, 'd2p' => null, 'd3' => 140.547191011236, 'd3p' => null, 'd4' => 143.782178217822, 'd4p' => null, 'd5' => 180.625, 'd5p' => null, 'd6' => 130.978927203065, 'd6p' => null, 'd7' => 111.755274261603, 'd7p' => null, 'd8' => 145.289473684211, 'd8p' => null, 'd9' => 178.433333333333, 'd9p' => null, 'd10' => 115.703296703297, 'd10p' => null, 'd11' => 69.3811659192825, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ticket Repuestos.', 'd1' => 493, 'd1p' => null, 'd2' => 479.684, 'd2p' => null, 'd3' => 440.896629213483, 'd3p' => null, 'd4' => 305.039603960396, 'd4p' => null, 'd5' => 594.927083333333, 'd5p' => null, 'd6' => 481.365261813538, 'd6p' => null, 'd7' => 360.751054852321, 'd7p' => null, 'd8' => 441.519736842105, 'd8p' => null, 'd9' => 731.4, 'd9p' => null, 'd10' => 502, 'd10p' => null, 'd11' => 516.488789237668, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => true, 'title' => 'Participación Facturación'],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center txt-rep-blue f-bold', 'porc' => true, 'x100' => true, 's' => false, 'negrita' => false, 'title' => 'Mano de Obra', 'd1' => 0.33, 'd1p' => null, 'd2' => 0.362301763518772, 'd2p' => null, 'd3' => 0.469744322257243, 'd3p' => null, 'd4' => 0.465051511110587, 'd4p' => null, 'd5' => 0.538942179672164, 'd5p' => null, 'd6' => 0.454989647468304, 'd6p' => null, 'd7' => 0.504010558997958, 'd7p' => null, 'd8' => 0.48465134015496, 'd8p' => null, 'd9' => 0.38992294410514, 'd9p' => null, 'd10' => 0.448871240532392, 'd10p' => null, 'd11' => 0.425804495152373, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center txt-rep-blue f-bold', 'porc' => true, 'x100' => true, 's' => false, 'negrita' => false, 'title' => 'Serv. Terceros', 'd1' => 0.04, 'd1p' => null, 'd2' => 0.110440857709404, 'd2p' => null, 'd3' => 0.128173941199857, 'd3p' => null, 'd4' => 0.171373275587392, 'd4p' => null, 'd5' => 0.107379724181493, 'd5p' => null, 'd6' => 0.116576383951331, 'd6p' => null, 'd7' => 0.117309404329012, 'd7p' => null, 'd8' => 0.127596387734939, 'd8p' => null, 'd9' => 0.119646179893943, 'd9p' => null, 'd10' => 0.103233080863789, 'd10p' => null, 'd11' => 0.0679986287763587, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center txt-rep-blue f-bold', 'porc' => true, 'x100' => true, 's' => false, 'negrita' => false, 'title' => 'Repuestos', 'd1' => 0.63, 'd1p' => null, 'd2' => 0.527257378771824, 'd2p' => null, 'd3' => 0.402081736542899, 'd3p' => null, 'd4' => 0.363575213302021, 'd4p' => null, 'd5' => 0.353678096146344, 'd5p' => null, 'd6' => 0.428433968580365, 'd6p' => null, 'd7' => 0.37868003667303, 'd7p' => null, 'd8' => 0.387752272110101, 'd8p' => null, 'd9' => 0.490430876000916, 'd9p' => null, 'd10' => 0.447895678603819, 'd10p' => null, 'd11' => 0.506196876071268, 'd11p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center txt-rep-orange f-bold', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Ots Facturada:', 'd1' => 149, 'd1p' => null, 'd2' => 2, 'd2p' => null, 'd3' => 8, 'd3p' => null, 'd4' => 6, 'd4p' => null, 'd5' => 8, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ticket Promedic', 'd1' => 871, 'd1p' => null, 'd2' => 761, 'd2p' => null, 'd3' => 585, 'd3p' => null, 'd4' => 1389, 'd4p' => null, 'd5' => 737, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ticket MO', 'd1' => 317, 'd1p' => null, 'd2' => 1, 'd2p' => null, 'd3' => 15, 'd3p' => null, 'd4' => 19, 'd4p' => null, 'd5' => 14, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ticket Serv. Te', 'd1' => 40, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 1, 'd3p' => null, 'd4' => 1, 'd4p' => null, 'd5' => 2, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ticket Repues', 'd1' => 514, 'd1p' => null, 'd2' => 9, 'd2p' => null, 'd3' => 15, 'd3p' => null, 'd4' => 36, 'd4p' => null, 'd5' => 24, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                // Participación Facturación
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => true, 'title' => 'Participación Facturación'],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center txt-rep-blue f-bold', 'porc' => true, 'x100' => true, 's' => false, 'negrita' => false, 'title' => 'Mano de Obra', 'd1' => 0.36, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0.02, 'd3p' => null, 'd4' => 0.02, 'd4p' => null, 'd5' => 0.02, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center txt-rep-blue f-bold', 'porc' => true, 'x100' => true, 's' => false, 'negrita' => false, 'title' => 'Serv. Terceros', 'd1' => 0.05, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0, 'd3p' => null, 'd4' => 0, 'd4p' => null, 'd5' => 0, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center txt-rep-blue f-bold', 'porc' => true, 'x100' => true, 's' => false, 'negrita' => false, 'title' => 'Repuestos', 'd1' => 0.59, 'd1p' => null, 'd2' => 0.01, 'd2p' => null, 'd3' => 0.02, 'd3p' => null, 'd4' => 0.04, 'd4p' => null, 'd5' => 0.03, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+            ],
+            // Aquí puedes agregar más meses:
+            // 'NOVIEMBRE' => [...],
+            // 'DICIEMBRE' => [...],
+        ],
+        // Aquí puedes agregar más marcas:
+        // 'HYUNDAI' => [...],
+        // 'VOLKSWAGEN' => [...],
     ];
 
-    return view('reportes.comparador_mecanica', compact('dealers', 'data'));
+    $dealers = [null, 'Aqp Venezuela', 'Aqp Aviación', 'Moquegua', 'Ilo', 'Juliaca', 'Aqp Camaná'];
+    
+    // Valores por defecto (HONDA - OCTUBRE)
+    $marca_default = 'HONDA';
+    $mes_default = 'OCTUBRE';
+    
+    // Obtener datos por defecto
+    $data = $datosCompletos[$marca_default][$mes_default] ?? [];
+
+    return view('reportes.comparador_mecanica', compact('dealers', 'data', 'datosCompletos'));
 })->name('reportes.comparador_mecanica');
 
 Route::get('/reportes/comparador_repuestos', function() {
 
-    $dealers = [null, 'SUR MOTORS', 'DEALER 3', 'DEALER 1', 'DEALER 2', 'PROMEDIO', 'DEALER 5', 'DEALER 6', 'DEALER 7', 'DEALER 8', 'DEALER 4'];
-    $data = [
+    // Estructura de datos completa: MARCA -> MES -> DATOS
+    // Esta estructura permite agregar fácilmente nuevas marcas y meses
+    $datosCompletos = [
+        'HONDA' => [
+            'OCTUBRE' => [
+                // Facturación
         (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => true, 'title' => 'Facturacion'],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso Mecánica', 'd1' => 68304, 'd1p' => null, 'd2' => 26625, 'd2p' => null, 'd4' => 27553, 'd4p' => null, 'd5' => 29106, 'd5p' => null, 'd6' => 25056.4444444444, 'd6p' => null, 'd7' => 24233, 'd7p' => null, 'd8' => 17760, 'd8p' => null, 'd9' => 26767, 'd9p' => null, 'd10' => 21833, 'd10p' => null, 'd11' => 25732, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso PYP', 'd1' => 22635, 'd1p' => null, 'd2' => 122789, 'd2p' => null, 'd4' => 129559, 'd4p' => null, 'd5' => 68651, 'd5p' => null, 'd6' => 99682.5555555556, 'd6p' => null, 'd7' => 62521, 'd7p' => null, 'd8' => 116511, 'd8p' => null, 'd9' => 77148, 'd9p' => null, 'd10' => 72807, 'd10p' => null, 'd11' => 135873, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso Mesón', 'd1' => 23567, 'd1p' => null, 'd2' => 114005, 'd2p' => null, 'd4' => 58862, 'd4p' => null, 'd5' => 95191, 'd5p' => null, 'd6' => 87264, 'd6p' => null, 'd7' => 104915, 'd7p' => null, 'd8' => 97303, 'd8p' => null, 'd9' => 87749, 'd9p' => null, 'd10' => 76174, 'd10p' => null, 'd11' => 86562, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => '<b>Ingreso Total</b>', 'd1' => 114506, 'd1p' => null, 'd2' => 263419, 'd2p' => null, 'd3' => 217228.4, 'd3p' => null, 'd4' => 215974, 'd4p' => null, 'd5' => 192948, 'd5p' => null, 'd6' => 212003, 'd6p' => null, 'd7' => 191669, 'd7p' => null, 'd8' => 231574, 'd8p' => null, 'd9' => 191664, 'd9p' => null, 'd10' => 170814, 'd10p' => null, 'd11' => 248167, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad Mec / Margen', 'd1' => 18771, 'd1p' => 27, 'd2' => 8786.25, 'd2p' => 33, 'd4' => 10470.14, 'd4p' => 38, 'd5' => 7567.56, 'd5p' => 26, 'd6' => 8677.9, 'd6p' => 34.6334054667684, 'd7' => 10904.85, 'd7p' => 45, 'd8' => 6216, 'd8p' => 35, 'd9' => 6156.41, 'd9p' => 23, 'd10' => 5021.59, 'd10p' => 23, 'd11' => 11064.76, 'd11p' => 43],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad PYP / Margen', 'd1' => 4728, 'd1p' => 33, 'd2' => 30697.25, 'd2p' => 25, 'd4' => 27207.39, 'd4p' => 21, 'd5' => 17162.75, 'd5p' => 25, 'd6' => 24860.2677777778, 'd6p' => 24.9394366338477, 'd7' => 20006.72, 'd7p' => 32, 'd8' => 30292.86, 'd8p' => 26, 'd9' => 18515.52, 'd9p' => 24, 'd10' => 12377.19, 'd10p' => 17, 'd11' => 28533.33, 'd11p' => 21],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad Mesón / Margen', 'd1' => 11663, 'd1p' => 49, 'd2' => 31921.4, 'd2p' => 28, 'd4' => 15304.12, 'd4p' => 26, 'd5' => 20942.02, 'd5p' => 22, 'd6' => 17045.1144444444, 'd6p' => 19.5328135822842, 'd7' => 13638.95, 'd7p' => 13, 'd8' => 14595.45, 'd8p' => 15, 'd9' => 13162.35, 'd9p' => 15, 'd10' => 17520.02, 'd10p' => 23, 'd11' => 9521.82, 'd11p' => 11],
-        (object) ['total' => true, 'apply_classes' => 'bg-rep-total text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => '<b>Utilidad Total</b>', 'd1' => 37862, 'd1p' => 33, 'd2' => 71404.9, 'd2p' => 27.1069664678706, 'd4' => 52981.65, 'd4p' => 24.5314945317492, 'd5' => 45672.33, 'd5p' => 23.6707973132658, 'd6' => 50583.2822222222, 'd6p' => 23.8597011467867, 'd7' => 44550.52, 'd7p' => 23.2434666012762, 'd8' => 51104.31, 'd8p' => 22.0682416851633, 'd9' => 37834.28, 'd9p' => 19.739898989899, 'd10' => 34918.8, 'd10p' => 20.4425866732235, 'd11' => 49119.91, 'd11p' => 19.7930869132479],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso Mecánica', 'd1' => 83211, 'd1p' => null, 'd2' => 5347, 'd2p' => null, 'd3' => 3974, 'd3p' => null, 'd4' => 7968, 'd4p' => null, 'd5' => 6446, 'd5p' => null, 'd6' => 1919, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso PYP', 'd1' => 23056, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0, 'd3p' => null, 'd4' => 0, 'd4p' => null, 'd5' => 0, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso Mesón', 'd1' => 27582, 'd1p' => null, 'd2' => 27582, 'd2p' => null, 'd3' => 27582, 'd3p' => null, 'd4' => 27582, 'd4p' => null, 'd5' => 27582, 'd5p' => null, 'd6' => 27582, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => '<b>Ingreso Total</b>', 'd1' => 133849, 'd1p' => null, 'd2' => 32928, 'd2p' => null, 'd3' => 31556, 'd3p' => null, 'd4' => 35550, 'd4p' => null, 'd5' => 34028, 'd5p' => null, 'd6' => 29501, 'd6p' => null],
+                // Utilidad
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad Mec / Margen', 'd1' => 27039, 'd1p' => 32, 'd2' => 2121, 'd2p' => 40, 'd3' => 1682, 'd3p' => 42, 'd4' => 2934, 'd4p' => 37, 'd5' => 2421, 'd5p' => 38, 'd6' => 775, 'd6p' => 40],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad PYP / Margen', 'd1' => 7566, 'd1p' => 33, 'd2' => 0, 'd2p' => 0, 'd3' => 0, 'd3p' => 0, 'd4' => 0, 'd4p' => 0, 'd5' => 0, 'd5p' => 0, 'd6' => 0, 'd6p' => 0],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad Mesón / Margen', 'd1' => 11408, 'd1p' => 41, 'd2' => 11408, 'd2p' => 41, 'd3' => 11408, 'd3p' => 41, 'd4' => 11408, 'd4p' => 41, 'd5' => 11408, 'd5p' => 41, 'd6' => 11408, 'd6p' => 41],
+                (object) ['total' => true, 'apply_classes' => 'bg-rep-total text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => '<b>Utilidad Total</b>', 'd1' => 46014, 'd1p' => 34, 'd2' => 13529, 'd2p' => 41, 'd3' => 13091, 'd3p' => 41, 'd4' => 14342, 'd4p' => 40, 'd5' => 13830, 'd5p' => 41, 'd6' => 12184, 'd6p' => 41],
+                // Ots Facturadas
         (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => true, 'title' => 'Ots Facturadas'],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Mecánica', 'd1' => 140, 'd1p' => null, 'd2' => 259, 'd2p' => null, 'd3' => 188, 'd3p' => null, 'd4' => 237, 'd4p' => null, 'd5' => 54, 'd5p' => null, 'd6' => 214, 'd6p' => null, 'd7' => 243, 'd7p' => null, 'd8' => 291, 'd8p' => null, 'd9' => 197, 'd9p' => null, 'd10' => 230, 'd10p' => null, 'd11' => 239, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'PYP', 'd1' => 12, 'd1p' => null, 'd2' => 20, 'd2p' => null, 'd4' => 39, 'd4p' => null, 'd5' => 42, 'd5p' => null, 'd6' => 31, 'd6p' => null, 'd7' => 45, 'd7p' => null, 'd8' => 12, 'd8p' => null, 'd9' => 13, 'd9p' => null, 'd10' => 43, 'd10p' => null, 'd11' => 36, 'd11p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Mecánica', 'd1' => 149, 'd1p' => null, 'd2' => 2, 'd2p' => null, 'd3' => 8, 'd3p' => null, 'd4' => 6, 'd4p' => null, 'd5' => 8, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'PYP', 'd1' => 16, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0, 'd3p' => null, 'd4' => 2, 'd4p' => null, 'd5' => 0, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                // Ticket
         (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => true, 'title' => 'Ticket'],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ticket Mecánica', 'd1' => 488, 'd1p' => null, 'd2' => 102.799227799228, 'd2p' => null, 'd4' => 116.257383966245, 'd4p' => null, 'd5' => 539, 'd5p' => null, 'd6' => 117.086188992731, 'd6p' => null, 'd7' => 99.7242798353909, 'd7p' => null, 'd8' => 61.0309278350515, 'd8p' => null, 'd9' => 135.873096446701, 'd9p' => null, 'd10' => 94.9260869565217, 'd10p' => null, 'd11' => 107.665271966527, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ticket PYP', 'd1' => 1886, 'd1p' => null, 'd2' => 6139.45, 'd2p' => null, 'd4' => 3322.02564102564, 'd4p' => null, 'd5' => 1634.54761904762, 'd5p' => null, 'd6' => 3215.56630824373, 'd6p' => null, 'd7' => 1389.35555555556, 'd7p' => null, 'd8' => 9709.25, 'd8p' => null, 'd9' => 5934.46153846154, 'd9p' => null, 'd10' => 1693.18604651163, 'd10p' => null, 'd11' => 3774.25, 'd11p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ticket Mecánica', 'd1' => 558, 'd1p' => null, 'd2' => 2673, 'd2p' => null, 'd3' => 497, 'd3p' => null, 'd4' => 1328, 'd4p' => null, 'd5' => 806, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ticket PYP', 'd1' => 1441, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0, 'd3p' => null, 'd4' => 0, 'd4p' => null, 'd5' => 0, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+            ],
+            // Aquí puedes agregar más meses:
+            // 'NOVIEMBRE' => [...],
+            // 'DICIEMBRE' => [...],
+        ],
+        // Aquí puedes agregar más marcas:
+        // 'HYUNDAI' => [...],
+        // 'VOLKSWAGEN' => [...],
     ];
 
-    return view('reportes.comparador_repuestos', compact('dealers', 'data'));
+    $dealers = [null, 'Aqp Venezuela', 'Aqp Aviación', 'Moquegua', 'Ilo', 'Juliaca', 'Aqp Camaná'];
+    
+    // Valores por defecto (HONDA - OCTUBRE)
+    $marca_default = 'HONDA';
+    $mes_default = 'OCTUBRE';
+    
+    // Obtener datos por defecto
+    $data = $datosCompletos[$marca_default][$mes_default] ?? [];
+
+    return view('reportes.comparador_repuestos', compact('dealers', 'data', 'datosCompletos'));
 })->name('reportes.comparador_repuestos');
 
 Route::get('/reportes/comparador_pyp', function() {
 
-    $dealers = [null, 'SUR MOTORS', 'DEALER 4', 'DEALER 8', 'DEALER 6', 'PROMEDIO', 'DEALER 5', 'DEALER 9', 'DEALER 2', 'DEALER 7', 'DEALER 3'];
-    $data = [
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => true, 'title' => 'Facturacion'],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso MO', 'd1' => 16490, 'd1p' => null, 'd2' => 124583, 'd2p' => null, 'd3' => 97555, 'd3p' => null, 'd4' => 94245.2, 'd4p' => null, 'd5' => 78084, 'd5p' => null, 'd6' => 89684.2222222222, 'd6p' => null, 'd7' => 78722, 'd7p' => null, 'd8' => 96273, 'd8p' => null, 'd9' => 81162, 'd9p' => null, 'd10' => 63646, 'd10p' => null, 'd11' => 94851, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso Serv. Terceros', 'd1' => 52, 'd1p' => null, 'd2' => 29822, 'd2p' => null, 'd3' => 28942, 'd3p' => null, 'd4' => 27409.2, 'd4p' => null, 'd5' => 33760, 'd5p' => null, 'd6' => 26390.5555555556, 'd6p' => null, 'd7' => 21278, 'd7p' => null, 'd8' => 33828, 'd8p' => null, 'd9' => 22466, 'd9p' => null, 'd10' => 21668, 'd10p' => null, 'd11' => 22507, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso Repuestos', 'd1' => 36479, 'd1p' => null, 'd2' => 107671, 'd2p' => null, 'd3' => 109154, 'd3p' => null, 'd4' => 90516, 'd4p' => null, 'd5' => 92508, 'd5p' => null, 'd6' => 95934.7777777778, 'd6p' => null, 'd7' => 75637, 'd7p' => null, 'd8' => 119453, 'd8p' => null, 'd9' => 79223, 'd9p' => null, 'd10' => 105246, 'd10p' => null, 'd11' => 106911, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => '<b>Ingreso Total</b>', 'd1' => 53021, 'd1p' => null, 'd2' => 262076, 'd2p' => null, 'd3' => 235651, 'd3p' => null, 'd4' => 212170.4, 'd4p' => null, 'd5' => 204352, 'd5p' => null, 'd6' => 212009.555555556, 'd6p' => null, 'd7' => 175637, 'd7p' => null, 'd8' => 249554, 'd8p' => null, 'd9' => 182851, 'd9p' => null, 'd10' => 190560, 'd10p' => null, 'd11' => 224269, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad MO / Margen', 'd1' => 12038, 'd1p' => 73, 'd2' => 88453.33, 'd2p' => 71, 'd3' => 63410.75, 'd3p' => 65, 'd4' => 66108.732, 'd4p' => 70.1454631111186, 'd5' => 57782.16, 'd5p' => 74, 'd6' => 59784.9022222222, 'd6p' => 66.6615606857641, 'd7' => 53530.96, 'd7p' => 68, 'd8' => 63540.18, 'd8p' => 66, 'd9' => 43827.48, 'd9p' => 54, 'd10' => 37551.14, 'd10p' => 59, 'd11' => 62601.66, 'd11p' => 66],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad Serv. Terceros / Margen', 'd1' => 14, 'd1p' => 26, 'd2' => 23559.38, 'd2p' => 79, 'd3' => 17075.78, 'd3p' => 59, 'd4' => 17824.272, 'd4p' => 65.03025261591, 'd5' => 21268.8, 'd5p' => 63, 'd6' => 16492.7788888888, 'd6p' => 62.4950045260299, 'd7' => 12341.24, 'd7p' => 58, 'd8' => 21649.92, 'd8p' => 64, 'd9' => 15950.86, 'd9p' => 71, 'd10' => 8883.88, 'd10p' => 41, 'd11' => 12828.99, 'd11p' => 57],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad Repuestos / Margen', 'd1' => 10825, 'd1p' => 30, 'd2' => 34454.72, 'd2p' => 32, 'd3' => 42570.06, 'd3p' => 39, 'd4' => 26995.156, 'd4p' => 29.8236289716735, 'd5' => 20351.76, 'd5p' => 22, 'd6' => 25846.8055555556, 'd6p' => 26.9420601728257, 'd7' => 16640.14, 'd7p' => 22, 'd8' => 26279.66, 'd8p' => 22, 'd9' => 20597.98, 'd9p' => 26, 'd10' => 34731.18, 'd10p' => 33, 'd11' => 16036.65, 'd11p' => 15],
-        (object) ['total' => true, 'apply_classes' => 'bg-rep-total text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => '<b>Utilidad Total</b>', 'd1' => 22877, 'd1p' => 43, 'd2' => 146468.03, 'd2p' => 55.8876165692395, 'd3' => 123056.59, 'd3p' => 52.2198462981273, 'd4' => 110928.16, 'd4p' => 52.2825804164954, 'd5' => 99402.72, 'd5p' => 48.6428906984028, 'd6' => 102124.486666667, 'd6p' => 48.169756499445, 'd7' => 82512.34, 'd7p' => 46.978905355933, 'd8' => 111469.76, 'd8p' => 44.6675909823124, 'd9' => 80376.32, 'd9p' => 43.9572766897638, 'd10' => 81166.2, 'd10p' => 42.5935138539043, 'd11' => 91467.3, 'd11p' => 40.7846380908641],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => true, 'title' => 'Ots x Seguro'],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'La Positiva / Participación', 'd1' => 2, 'd1p' => 17, 'd2' => 84, 'd2p' => 38.3561643835616, 'd3' => 99, 'd3p' => 31.3291139240506, 'd4' => 67, 'd4p' => 26.9076305220884, 'd5' => 53, 'd5p' => 23.2456140350877, 'd6' => 48, 'd6p' => 22.5352112676056, 'd7' => 75, 'd7p' => 25.4237288135593, 'd8' => 11, 'd8p' => 14.8648648648649, 'd9' => 14, 'd9p' => 10, 'd10' => 28, 'd10p' => 14.8148148148148, 'd11' => 37, 'd11p' => 14.5098039215686],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Particular / Participación', 'd1' => 9, 'd1p' => 75, 'd2' => 30, 'd2p' => 13.6986301369863, 'd3' => 67, 'd3p' => 21.2025316455696, 'd4' => 54, 'd4p' => 21.6867469879518, 'd5' => 70, 'd5p' => 30.7017543859649, 'd6' => 58, 'd6p' => 27.2300469483568, 'd7' => 32, 'd7p' => 10.8474576271186, 'd8' => 33, 'd8p' => 44.5945945945946, 'd9' => 29, 'd9p' => 20.7142857142857, 'd10' => 92, 'd10p' => 48.6772486772487, 'd11' => 95, 'd11p' => 37.2549019607843],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Qualitas / Participación', 'd1' => 1, 'd1p' => 8, 'd2' => 50, 'd2p' => 22.8310502283105, 'd3' => 88, 'd3p' => 27.8481012658228, 'd4' => 58, 'd4p' => 23.2931726907631, 'd5' => 13, 'd5p' => 5.70175438596491, 'd6' => 50, 'd6p' => 23.4741784037559, 'd7' => 95, 'd7p' => 32.2033898305085, 'd8' => 14, 'd8p' => 18.9189189189189, 'd9' => 41, 'd9p' => 29.2857142857143, 'd10' => 26, 'd10p' => 13.7566137566138, 'd11' => 80, 'd11p' => 31.3725490196078],
-        // (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Seguro 4 / Participación', 'd1' => 46, 'd1p' => 25.9887005649718, 'd2' => 55, 'd2p' => 25.1141552511416, 'd3' => 62, 'd3p' => 19.620253164557, 'd4' => 70, 'd4p' => 28.1124497991968, 'd5' => 92, 'd5p' => 40.3508771929825, 'd6' => 57, 'd6p' => 26.7605633802817, 'd7' => 93, 'd7p' => 31.5254237288136, 'd8' => 16, 'd8p' => 21.6216216216216, 'd9' => 56, 'd9p' => 40, 'd10' => 43, 'd10p' => 22.7513227513227, 'd11' => 43, 'd11p' => 16.8627450980392],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => true, 'title' => 'Facturación x Seguro'],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'La Positiva / Participación', 'd1' => 34949, 'd1p' => 66, 'd2' => 22349, 'd2p' => 8.52767899387964, 'd3' => 37579, 'd3p' => 15.946887558296, 'd4' => 29410.2, 'd4p' => 13.8615942657411, 'd5' => 23510, 'd5p' => 11.5046586282493, 'd6' => 30887.3333333333, 'd6p' => 14.568840188545, 'd7' => 41687, 'd7p' => 23.7347483730649, 'd8' => 35748, 'd8p' => 14.3247553635686, 'd9' => 26269, 'd9p' => 14.3663419943014, 'd10' => 21975, 'd10p' => 11.5318010075567, 'd11' => 46943, 'd11p' => 20.9315598678373],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Particular / Participación', 'd1' => 11980, 'd1p' => 23, 'd2' => 76068, 'd2p' => 29.025168271799, 'd3' => 77885, 'd3p' => 33.0509949034801, 'd4' => 73288.8, 'd4p' => 34.5424243909612, 'd5' => 76529, 'd5p' => 37.4495967741936, 'd6' => 69819.1111111111, 'd6p' => 32.932058617903, 'd7' => 74203, 'd7p' => 42.2479318139116, 'd8' => 79271, 'd8p' => 31.7650688828871, 'd9' => 58392, 'd9p' => 31.934197789457, 'd10' => 65584, 'd10p' => 34.416456759026, 'd11' => 58681, 'd11p' => 26.1654530942752],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Qualitas / Participación', 'd1' => 6089, 'd1p' => 11, 'd2' => 34843, 'd2p' => 13.2949983974114, 'd3' => 19766, 'd3p' => 8.38782776224162, 'd4' => 26574.4, 'd4p' => 12.5250270537266, 'd5' => 25188, 'd5p' => 12.3257907923583, 'd6' => 27724.2222222222, 'd6p' => 13.0768738935247, 'd7' => 34940, 'd7p' => 19.8933026640173, 'd8' => 34996, 'd8p' => 14.0234177773147, 'd9' => 32061, 'd9p' => 17.5339484060793, 'd10' => 15007, 'd10p' => 7.87520990764064, 'd11' => 34582, 'd11p' => 15.4198752391102],
-        // (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Seguro 4 / Participación', 'd1' => 81316, 'd1p' => 44.4019744889044, 'd2' => 128816, 'd2p' => 49.1521543369099, 'd3' => 100421, 'd3p' => 42.6142897759823, 'd4' => 82897, 'd4p' => 39.070954289571, 'd5' => 79125, 'd5p' => 38.7199538051989, 'd6' => 83578.8888888889, 'd6p' => 39.4222273000274, 'd7' => 24807, 'd7p' => 14.1240171490062, 'd8' => 99539, 'd8p' => 39.8867579762296, 'd9' => 66129, 'd9p' => 36.1655118101624, 'd10' => 87994, 'd10p' => 46.1765323257767, 'd11' => 84063, 'd11p' => 37.4831117987774],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => true, 'title' => 'Ticket x Seguro'],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ticket La Positiva', 'd1' => 17474, 'd1p' => null, 'd2' => 266.059523809524, 'd2p' => null, 'd3' => 379.585858585859, 'd3p' => null, 'd4' => 438.958208955224, 'd4p' => null, 'd5' => 443.584905660377, 'd5p' => null, 'd6' => 643.486111111111, 'd6p' => null, 'd7' => 555.826666666667, 'd7p' => null, 'd8' => 3249.81818181818, 'd8p' => null, 'd9' => 1876.35714285714, 'd9p' => null, 'd10' => 784.821428571429, 'd10p' => null, 'd11' => 1268.72972972973, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ticket Particular', 'd1' => 1331, 'd1p' => null, 'd2' => 2535.6, 'd2p' => null, 'd3' => 1162.46268656716, 'd3p' => null, 'd4' => 1357.2, 'd4p' => null, 'd5' => 1093.27142857143, 'd5p' => null, 'd6' => 1203.77777777778, 'd6p' => null, 'd7' => 2318.84375, 'd7p' => null, 'd8' => 2402.15151515152, 'd8p' => null, 'd9' => 2013.51724137931, 'd9p' => null, 'd10' => 712.869565217391, 'd10p' => null, 'd11' => 617.694736842105, 'd11p' => null],
-        (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ticket Qualitas', 'd1' => 6089, 'd1p' => null, 'd2' => 696.86, 'd2p' => null, 'd3' => 224.613636363636, 'd3p' => null, 'd4' => 458.179310344828, 'd4p' => null, 'd5' => 1937.53846153846, 'd5p' => null, 'd6' => 554.484444444444, 'd6p' => null, 'd7' => 367.789473684211, 'd7p' => null, 'd8' => 2499.71428571429, 'd8p' => null, 'd9' => 781.975609756098, 'd9p' => null, 'd10' => 577.192307692308, 'd10p' => null, 'd11' => 432.275, 'd11p' => null],
-        // (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ticket Seguro 4', 'd1' => 1767.73913043478, 'd1p' => null, 'd2' => 2342.10909090909, 'd2p' => null, 'd3' => 1619.6935483871, 'd3p' => null, 'd4' => 1184.24285714286, 'd4p' => null, 'd5' => 860.054347826087, 'd5p' => null, 'd6' => 1466.2962962963, 'd6p' => null, 'd7' => 266.741935483871, 'd7p' => null, 'd8' => 6221.1875, 'd8p' => null, 'd9' => 1180.875, 'd9p' => null, 'd10' => 2046.37209302326, 'd10p' => null, 'd11' => 1954.95348837209, 'd11p' => null],
+    // Estructura de datos completa: MARCA -> MES -> DATOS
+    // Esta estructura permite agregar fácilmente nuevas marcas y meses
+    $datosCompletos = [
+        'HONDA' => [
+            'OCTUBRE' => [
+                // Facturación
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => true, 'title' => 'Facturacion'],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso MO', 'd1' => 20830, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0, 'd3p' => null, 'd4' => 0, 'd4p' => null, 'd5' => 0, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso Serv. T', 'd1' => 52, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0, 'd3p' => null, 'd4' => 0, 'd4p' => null, 'd5' => 0, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Ingreso Repue', 'd1' => 38676, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0, 'd3p' => null, 'd4' => 300, 'd4p' => null, 'd5' => 0, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => '<b>Ingreso Total</b>', 'd1' => 59557, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0, 'd3p' => null, 'd4' => 300, 'd4p' => null, 'd5' => 0, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                // Utilidad
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad MO', 'd1' => 16664, 'd1p' => 80, 'd2' => 0, 'd2p' => 0, 'd3' => 0, 'd3p' => 0, 'd4' => 0, 'd4p' => 0, 'd5' => 0, 'd5p' => 0, 'd6' => 0, 'd6p' => 0],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad Serv.', 'd1' => 14, 'd1p' => 26, 'd2' => 0, 'd2p' => 0, 'd3' => 0, 'd3p' => 0, 'd4' => 0, 'd4p' => 0, 'd5' => 0, 'd5p' => 0, 'd6' => 0, 'd6p' => 0],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Utilidad Repue', 'd1' => 11193, 'd1p' => 29, 'd2' => 0, 'd2p' => 0, 'd3' => 0, 'd3p' => 0, 'd4' => 130, 'd4p' => 43, 'd5' => 0, 'd5p' => 0, 'd6' => 0, 'd6p' => 0],
+                (object) ['total' => true, 'apply_classes' => 'bg-rep-total text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => '<b>Utilidad Total</b>', 'd1' => 27870, 'd1p' => 47, 'd2' => 0, 'd2p' => 0, 'd3' => 0, 'd3p' => 0, 'd4' => 130, 'd4p' => 43, 'd5' => 0, 'd5p' => 0, 'd6' => 0, 'd6p' => 0],
+                // Ots x Seguro
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => true, 'title' => 'Ots x Seguro'],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'La Positiva', 'd1' => 2, 'd1p' => 13, 'd2' => 0, 'd2p' => 0, 'd3' => 0, 'd3p' => 0, 'd4' => 0, 'd4p' => 0, 'd5' => 0, 'd5p' => 0, 'd6' => 0, 'd6p' => 0],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Pacifico', 'd1' => 2, 'd1p' => 13, 'd2' => 0, 'd2p' => 0, 'd3' => 0, 'd3p' => 0, 'd4' => 0, 'd4p' => 0, 'd5' => 0, 'd5p' => 0, 'd6' => 0, 'd6p' => 0],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Particular', 'd1' => 10, 'd1p' => 63, 'd2' => 0, 'd2p' => 0, 'd3' => 0, 'd3p' => 0, 'd4' => 2, 'd4p' => 13, 'd5' => 0, 'd5p' => 0, 'd6' => 0, 'd6p' => 0],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Qualitas', 'd1' => 1, 'd1p' => 6, 'd2' => 0, 'd2p' => 0, 'd3' => 0, 'd3p' => 0, 'd4' => 0, 'd4p' => 0, 'd5' => 0, 'd5p' => 0, 'd6' => 0, 'd6p' => 0],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => false, 'negrita' => false, 'title' => 'Rimac', 'd1' => 1, 'd1p' => 6, 'd2' => 0, 'd2p' => 0, 'd3' => 0, 'd3p' => 0, 'd4' => 0, 'd4p' => 0, 'd5' => 0, 'd5p' => 0, 'd6' => 0, 'd6p' => 0],
+                // Facturación x Seguro
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => true, 'title' => 'Facturación x Seguro'],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'La Positiva', 'd1' => 34949, 'd1p' => 58, 'd2' => 0, 'd2p' => 0, 'd3' => 0, 'd3p' => 0, 'd4' => 0, 'd4p' => 0, 'd5' => 0, 'd5p' => 0, 'd6' => 0, 'd6p' => 0],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Pacifico', 'd1' => 1708, 'd1p' => 3, 'd2' => 0, 'd2p' => 0, 'd3' => 0, 'd3p' => 0, 'd4' => 0, 'd4p' => 0, 'd5' => 0, 'd5p' => 0, 'd6' => 0, 'd6p' => 0],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Particular', 'd1' => 12542, 'd1p' => 21, 'd2' => 0, 'd2p' => 0, 'd3' => 0, 'd3p' => 0, 'd4' => 1133, 'd4p' => 2, 'd5' => 0, 'd5p' => 0, 'd6' => 0, 'd6p' => 0],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Qualitas', 'd1' => 6089, 'd1p' => 10, 'd2' => 0, 'd2p' => 0, 'd3' => 0, 'd3p' => 0, 'd4' => 0, 'd4p' => 0, 'd5' => 0, 'd5p' => 0, 'd6' => 0, 'd6p' => 0],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Rimac', 'd1' => 4530, 'd1p' => 8, 'd2' => 0, 'd2p' => 0, 'd3' => 0, 'd3p' => 0, 'd4' => 0, 'd4p' => 0, 'd5' => 0, 'd5p' => 0, 'd6' => 0, 'd6p' => 0],
+                // Ticket x Seguro
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => true, 'title' => 'Ticket x Seguro'],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'La Positiva', 'd1' => 17474, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0, 'd3p' => null, 'd4' => 0, 'd4p' => null, 'd5' => 0, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Pacifico', 'd1' => 854, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0, 'd3p' => null, 'd4' => 0, 'd4p' => null, 'd5' => 0, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Particular', 'd1' => 1254, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0, 'd3p' => null, 'd4' => 566, 'd4p' => null, 'd5' => 0, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Qualitas', 'd1' => 6089, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0, 'd3p' => null, 'd4' => 0, 'd4p' => null, 'd5' => 0, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+                (object) ['total' => false, 'apply_classes' => 'bg-reporte text-center', 'porc' => false, 'x100' => false, 's' => true, 'negrita' => false, 'title' => 'Rimac', 'd1' => 4530, 'd1p' => null, 'd2' => 0, 'd2p' => null, 'd3' => 0, 'd3p' => null, 'd4' => 0, 'd4p' => null, 'd5' => 0, 'd5p' => null, 'd6' => 0, 'd6p' => null],
+            ],
+            // Aquí puedes agregar más meses:
+            // 'NOVIEMBRE' => [...],
+            // 'DICIEMBRE' => [...],
+        ],
+        // Aquí puedes agregar más marcas:
+        // 'HYUNDAI' => [...],
+        // 'VOLKSWAGEN' => [...],
     ];
 
-    return view('reportes.comparador_pyp', compact('dealers', 'data'));
+    $dealers = [null, 'Aqp Venezuela', 'Aqp Aviación', 'Moquegua', 'Ilo', 'Juliaca', 'Aqp Camaná'];
+    
+    // Valores por defecto (HONDA - OCTUBRE)
+    $marca_default = 'HONDA';
+    $mes_default = 'OCTUBRE';
+    
+    // Obtener datos por defecto
+    $data = $datosCompletos[$marca_default][$mes_default] ?? [];
+
+    return view('reportes.comparador_pyp', compact('dealers', 'data', 'datosCompletos'));
 })->name('reportes.comparador_pyp');
 
 Route::get('/mix_de_ventas', function() {

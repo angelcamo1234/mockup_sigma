@@ -33,11 +33,26 @@
     <small><strong>Actualizado al día {{ date('d/m/Y', strtotime('-1 day')) }}</strong></small>
     <h1 class="mb-3">COMPARADOR MECÁNICA</h1>
     <div class="mb-3 row col-12 col-md-6">
-        <label for="jefe" class="col-sm-2 col-form-label">MARCA</label>
+        <label for="marca" class="col-sm-2 col-form-label">MARCA</label>
         <div class="col-sm-10">
-            <select name="jefe" id="jefe" class="form-select">                
-                <option value="HONDA">HONDA</option>
-                {{-- <option value="MMD">MMD</option> --}}
+            <select name="marca" id="marca" class="form-select">                
+                <option value="CUPRA">Cupra</option>
+                <option value="DONGFENG">Dongfeng</option>
+                <option value="FOTON">Fotón</option>
+                <option value="GEELY">Geely</option>
+                <option value="HONDA" selected>Honda</option>
+                <option value="HYUNDAI">Hyundai</option>
+                <option value="HYUNDAI_CAMION">Hyundai Camión</option>
+                <option value="JETOUR">Jetour</option>
+                <option value="KAIYI">Kaiyi</option>
+                <option value="KARRY">Karry</option>
+                <option value="KYC">KYC</option>
+                <option value="OTROS">Otras marcas</option>
+                <option value="SEAT">Seat</option>
+                <option value="SSANGYONG">Ssangyong</option>
+                <option value="VOLKSWAGEN">Volkswagen</option>
+                <option value="VOLKSWAGEN_CAMION">Volkswagen Camión</option>
+                <option value="ZX_AUTOS">ZX Autos</option>
             </select>
         </div>
     </div>
@@ -58,6 +73,11 @@
             </select>
         </div>
     </div>
+    <div class="mb-3 row col-6 col-md-6">
+        <div class="col-sm-6">
+            <button type="button" class="btn btn-primary" onclick="actualizarMeses()">Buscar</button>
+        </div>
+    </div>
 </div>
 
 <div class="row m-3 overflow-auto altura">
@@ -69,7 +89,7 @@
                     <th style="background-color: #EFEFEF; z-index: 999;"></th>
                     @endif
                     @if($loop->iteration > 1)
-                    <th class="text-center" colspan="2" style="{{ $d ? (substr($d, 0, 1) == 'D' ? 'background-color: #595959; color: white' : (substr($d, 0, 1) == 'T' ? 'background-color: #C00000; color: white' : 'background-color: #002060; color: white')) : '' }}">{{ $d }}</th>
+                    <th class="text-center" colspan="2" style="{{ $d ? (substr($d, 0, 1) != 'D' ? 'background-color: #595959; color: white' : (substr($d, 0, 1) == 'T' ? 'background-color: #C00000; color: white' : 'background-color: #002060; color: white')) : '' }}">{{ $d }}</th>
                     @endif
                     @if (!$loop->first && !$loop->last)
                         <th></th>
@@ -84,39 +104,26 @@
                         <td style="min-width: 200px"><b><u>{{ $d->title }}</u></b></td>
                         <td colspan="32"></td>
                     @else
-                        <td style="background-color: #EFEFEF; z-index: 999;">{!! $d->title !!}</td>
-                        <td class="{{ $d->apply_classes }}">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d1 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
-                        <td class="{{ $d->d1p ? $d->apply_classes : '' }} txt-rep-green f-bold">{{ $d->d1p ? round($d->d1p, 0) . '%' : null }}</td>
+                        <td style="background-color: #EFEFEF; z-index: 999;" class="row-title" data-row-index="{{ $loop->index }}">{!! $d->title !!}</td>
+                        <td class="data-cell {{ $d->apply_classes }}" data-row="{{ $loop->index }}" data-col="d1">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d1 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
+                        <td class="data-cell-porc {{ $d->d1p ? $d->apply_classes : '' }} txt-rep-green f-bold" data-row="{{ $loop->index }}" data-col="d1p">{{ $d->d1p ? round($d->d1p, 0) . '%' : null }}</td>
                         <td></td>
-                        <td class="{{ $d->apply_classes }}">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d2 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
-                        <td class="{{ $d->d2p ? $d->apply_classes : '' }} txt-rep-green f-bold">{{ $d->d2p ? round($d->d2p, 0) . '%' : null }}</td>
+                        <td class="data-cell {{ $d->apply_classes }}" data-row="{{ $loop->index }}" data-col="d2">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d2 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
+                        <td class="data-cell-porc {{ $d->d2p ? $d->apply_classes : '' }} txt-rep-green f-bold" data-row="{{ $loop->index }}" data-col="d2p">{{ $d->d2p ? round($d->d2p, 0) . '%' : null }}</td>
                         <td></td>
-                        {{-- <td class="bg-rep-top {{ $d->apply_classes }}">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d3 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
-                        <td class="{{ $d->d3p ? 'bg-rep-top ' . $d->apply_classes : '' }} txt-rep-green f-bold">{{ $d->d3p ? round($d->d3p, 0) . '%' : null }}</td>
-                        <td></td> --}}
-                        <td class="{{ $d->apply_classes }}">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d4 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
-                        <td class="{{ $d->d4p ? $d->apply_classes : '' }} txt-rep-green f-bold">{{ $d->d4p ? round($d->d4p, 0) . '%' : null }}</td>
+                        <td class="data-cell {{ $d->apply_classes }}" data-row="{{ $loop->index }}" data-col="d3">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d3 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
+                        <td class="data-cell-porc {{ $d->d3p ? $d->apply_classes : '' }} txt-rep-green f-bold" data-row="{{ $loop->index }}" data-col="d3p">{{ $d->d3p ? round($d->d3p, 0) . '%' : null }}</td>
                         <td></td>
-                        <td class="{{ $d->apply_classes }}">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d5 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
-                        <td class="{{ $d->d5p ? $d->apply_classes : '' }} txt-rep-green f-bold">{{ $d->d5p ? round($d->d5p, 0) . '%' : null }}</td>
+                        <td class="data-cell {{ $d->apply_classes }}" data-row="{{ $loop->index }}" data-col="d4">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d4 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
+                        <td class="data-cell-porc {{ $d->d4p ? $d->apply_classes : '' }} txt-rep-green f-bold" data-row="{{ $loop->index }}" data-col="d4p">{{ $d->d4p ? round($d->d4p, 0) . '%' : null }}</td>
                         <td></td>
-                        <td class="bg-rep-prom {{ $d->apply_classes }}">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d6 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
-                        <td class="{{ $d->d6p ? 'bg-rep-prom ' . $d->apply_classes : '' }} txt-rep-green f-bold">{{ $d->d6p ? round($d->d6p, 0) . '%' : null }}</td>
+                        <td class="data-cell {{ $d->apply_classes }}" data-row="{{ $loop->index }}" data-col="d5">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d5 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
+                        <td class="data-cell-porc {{ $d->d5p ? $d->apply_classes : '' }} txt-rep-green f-bold" data-row="{{ $loop->index }}" data-col="d5p">{{ $d->d5p ? round($d->d5p, 0) . '%' : null }}</td>
                         <td></td>
-                        <td class="{{ $d->apply_classes }}">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d7 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
-                        <td class="{{ $d->d7p ? $d->apply_classes : '' }} txt-rep-green f-bold">{{ $d->d7p ? round($d->d7p, 0) . '%' : null }}</td>
-                        <td></td>
-                        <td class="{{ $d->apply_classes }}">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d8 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
-                        <td class="{{ $d->d8p ? $d->apply_classes : '' }} txt-rep-green f-bold">{{ $d->d8p ? round($d->d8p, 0) . '%' : null }}</td>
-                        <td></td>
-                        <td class="{{ $d->apply_classes }}">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d9 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
-                        <td class="{{ $d->d9p ? $d->apply_classes : '' }} txt-rep-green f-bold">{{ $d->d9p ? round($d->d9p, 0) . '%' : null }}</td>
-                        <td></td>
-                        <td class="{{ $d->apply_classes }}">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d10 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
-                        <td class="{{ $d->d10p ? $d->apply_classes : '' }} txt-rep-green f-bold">{{ $d->d10p ? round($d->d10p, 0) . '%' : null }}</td>
-                        <td></td>
-                        <td class="{{ $d->apply_classes }}">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d11 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
-                        <td class="{{ $d->d11p ? $d->apply_classes : '' }} txt-rep-green f-bold">{{ $d->d11p ? round($d->d11p, 0) . '%' : null }}</td>
+                        <td class="data-cell {{ $d->apply_classes }}" data-row="{{ $loop->index }}" data-col="d6">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d6 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
+                        <td class="data-cell-porc {{ $d->d6p ? $d->apply_classes : '' }} txt-rep-green f-bold" data-row="{{ $loop->index }}" data-col="d6p">{{ $d->d6p ? round($d->d6p, 0) . '%' : null }}</td>
+                        <!-- <td class="data-cell bg-rep-prom {{ $d->apply_classes }}" data-row="{{ $loop->index }}" data-col="d6">{{ $d->s ? 'S/' : '' }}{{ number_format($d->d6 * ($d->x100 ? 100 : 1), 0, '', ',') }} {{ $d->porc ? '%' : '' }}</td>
+                        <td class="data-cell-porc {{ $d->d6p ? 'bg-rep-prom ' . $d->apply_classes : '' }} txt-rep-green f-bold" data-row="{{ $loop->index }}" data-col="d6p">{{ $d->d6p ? round($d->d6p, 0) . '%' : null }}</td> -->
                     @endif
                 </tr>
             @endforeach
@@ -134,5 +141,132 @@
     $('#guardar').on('click', function() {
         window.location.reload();
     })
+
+    // Función para actualizar los datos según marca y mes seleccionado
+    function actualizarMeses() {
+        const marca = document.getElementById('marca').value;
+        const mes = document.getElementById('mes').value;
+        
+        // Obtener los datos desde la estructura completa pasada desde PHP
+        const datosCompletos = {!! json_encode($datosCompletos) !!};
+        
+        // Obtener todos los índices de filas de la tabla (excluyendo encabezados)
+        const todasLasFilas = document.querySelectorAll('.row-title');
+        const maxIndex = todasLasFilas.length > 0 ? Math.max(...Array.from(todasLasFilas).map(f => parseInt(f.getAttribute('data-row-index')))) : -1;
+        
+        // Intentar obtener los datos según los filtros seleccionados
+        let datos = null;
+        
+        try {
+            // Acceso a los datos: datosCompletos[MARCA][MES]
+            if (datosCompletos[marca] && datosCompletos[marca][mes]) {
+                datos = datosCompletos[marca][mes];
+            }
+        } catch (e) {
+            console.error('Error al acceder a los datos:', e);
+            datos = null;
+        }
+        
+        // Si no hay datos, crear un array vacío para completar con 0
+        if (!datos || datos.length === 0) {
+            console.warn('No hay datos para la combinación:', marca, mes, '- Completando con 0');
+            datos = [];
+        }
+        
+        // Obtener el número máximo de filas esperadas basado en los datos iniciales
+        const datosIniciales = {!! json_encode($data) !!};
+        const numFilasEsperadas = datosIniciales ? datosIniciales.length : 0;
+        
+        // Asegurar que tenemos datos para todas las filas (completar con objetos vacíos si es necesario)
+        for (let i = datos.length; i < numFilasEsperadas; i++) {
+            if (datosIniciales && datosIniciales[i]) {
+                // Crear una fila con valores por defecto basada en la estructura inicial
+                const filaInicial = datosIniciales[i];
+                const nuevaFila = {
+                    negrita: filaInicial.negrita || false,
+                    apply_classes: filaInicial.apply_classes || '',
+                    porc: filaInicial.porc || false,
+                    x100: filaInicial.x100 || false,
+                    s: filaInicial.s || false,
+                    title: filaInicial.title || '',
+                    d1: 0, d1p: null,
+                    d2: 0, d2p: null,
+                    d3: 0, d3p: null,
+                    d4: 0, d4p: null,
+                    d5: 0, d5p: null,
+                    d6: 0, d6p: null
+                };
+                datos.push(nuevaFila);
+            }
+        }
+        
+        // Actualizar todas las filas de la tabla
+        for (let index = 0; index < numFilasEsperadas; index++) {
+            const filaDatos = datos[index];
+            
+            // Si no hay datos para esta fila, crear una estructura por defecto
+            if (!filaDatos) {
+                const filaInicial = datosIniciales && datosIniciales[index] ? datosIniciales[index] : null;
+                if (filaInicial && !filaInicial.negrita) {
+                    // Omitir filas de encabezado (negrita = true)
+                    ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'].forEach((col) => {
+                        const celda = document.querySelector(`.data-cell[data-row="${index}"][data-col="${col}"]`);
+                        if (celda) {
+                            celda.textContent = filaInicial.s ? 'S/ 0' : '0';
+                        }
+                    });
+                    ['d1p', 'd2p', 'd3p', 'd4p', 'd5p', 'd6p'].forEach((col) => {
+                        const celda = document.querySelector(`.data-cell-porc[data-row="${index}"][data-col="${col}"]`);
+                        if (celda) {
+                            celda.textContent = '';
+                        }
+                    });
+                }
+                continue;
+            }
+            
+            // Omitir filas de encabezado (negrita = true)
+            if (filaDatos.negrita) {
+                continue;
+            }
+            
+            // Actualizar celdas de datos principales (d1, d2, d3, d4, d5, d6)
+            ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'].forEach((col) => {
+                const celda = document.querySelector(`.data-cell[data-row="${index}"][data-col="${col}"]`);
+                if (celda) {
+                    // Si el valor no existe o es null, usar 0
+                    let valor = (filaDatos[col] !== undefined && filaDatos[col] !== null) ? filaDatos[col] : 0;
+                    
+                    if (filaDatos.x100) {
+                        valor = valor * 100;
+                    }
+                    
+                    let texto = '';
+                    if (filaDatos.s) {
+                        texto += 'S/ ';
+                    }
+                    texto += Math.round(valor).toLocaleString();
+                    if (filaDatos.porc) {
+                        texto += ' %';
+                    }
+                    
+                    celda.textContent = texto;
+                }
+            });
+            
+            // Actualizar celdas de porcentajes (d1p, d2p, d3p, d4p, d5p, d6p)
+            ['d1p', 'd2p', 'd3p', 'd4p', 'd5p', 'd6p'].forEach((col) => {
+                const celda = document.querySelector(`.data-cell-porc[data-row="${index}"][data-col="${col}"]`);
+                if (celda) {
+                    // Si el valor no existe, es null o es 0, dejar vacío
+                    if (filaDatos[col] !== undefined && filaDatos[col] !== null && filaDatos[col] !== 0) {
+                        celda.textContent = Math.round(filaDatos[col]) + '%';
+                    } else {
+                        celda.textContent = '';
+                    }
+                }
+            });
+        }
+    }
 </script>
 @endsection
